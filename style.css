@@ -1,0 +1,1200 @@
+:root {
+  --ink: #1B2334;
+  --ink-soft: #2c3144;
+  --ink-soft-2: #4a5066;
+  --teal: #5b6178;
+  --teal-dark: #3a3a3a;
+  --paper: #fafafa;
+  --desk: #F1ECDC;
+  --font-display: 'Inter', sans-serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  font-family: 'Inter', sans-serif;
+  background: #F7F7F7;
+  color: var(--ink);
+  overflow: hidden;
+  height: 100vh;
+  width: 100vw;
+  position: relative;
+}
+
+.scene {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: #F7F7F7;
+}
+
+/* WINDOW - stuck to top-left */
+.window-panel {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: clamp(180px, 18vw, 280px);
+  aspect-ratio: 261 / 548;
+  z-index: 2;
+  cursor: pointer;
+  transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1),
+              filter 0.4s ease;
+  transform-origin: top left;
+}
+
+/* THE SKY behind the window: clouds drift, trees sway */
+.sky { position: absolute; top: 0; left: 0; width: 94%; height: 97%; overflow: hidden; background: #CFE7F4; z-index: 1; }
+.sky img { position: absolute; display: block; height: auto; }
+.cloud { left: -70%; animation: drift 60s linear infinite; }
+.c1 { width: 56%; top: 24%; animation-duration: 110s; animation-delay: -34s; }
+.c2 { width: 40%; top: 12%; animation-duration: 150s; animation-delay: -96s; }
+.c3 { width: 48%; top: 46%; animation-duration: 130s; animation-delay: -30s; }
+.tree { width: 108%; left: -2%; bottom: -1%; transform-origin: 63% 100%; animation: sway 11s ease-in-out infinite; }
+
+/* RAIN: two sliding tiles, drops on the glass and a greyer sky */
+.sky, .scene { transition: background-color var(--fade, 5s) ease; }
+.cloud, .tree { transition: filter var(--fade, 5s) ease; }
+.rain, .drops, .bead { opacity: 0; transition: opacity var(--fade, 5s) ease; }
+.rain { position: absolute; left: -10%; top: -200px; width: 130%; height: calc(100% + 200px); animation-play-state: paused !important; }
+.near { background: url(assets/desk/rain-near.svg); animation: fall-near 0.85s linear infinite; }
+.far { background: url(assets/desk/rain-far.svg); animation: fall-far 0.95s linear infinite; }
+.drops { inset: 0; width: 100%; }
+.bead { position: absolute; width: 5px; height: 7px; border-radius: 50%; background: #EAF3F8; border: 1px solid #8CA6B5; animation: bead 13s ease-in infinite; }
+.b1 { left: 28%; top: 6%; } .b2 { left: 74%; top: 44%; animation-duration: 17s; animation-delay: -6s; }
+.scene[data-sky="rain"] { background-color: #F1F3F5; }
+.scene[data-sky="rain"] .sky { background: #B4C6D1; }
+.scene[data-sky="rain"] .cloud { filter: brightness(0.9) saturate(0.6); }
+.scene[data-sky="rain"] .tree { filter: brightness(0.88) saturate(0.85); }
+.scene[data-sky="rain"] :is(.rain, .drops, .bead) { opacity: 1; }
+.scene[data-sky="rain"] .rain { animation-play-state: running !important; }
+@keyframes fall-near { to { transform: translate(-20px, 200px); } }
+@keyframes fall-far { to { transform: translate(-15px, 150px); } }
+@keyframes bead { 0%, 20% { transform: none; } 45% { transform: translateY(40px); } 60% { transform: translateY(46px); } 100% { transform: translateY(260px); } }
+
+/* SOUND BUTTON: on the wall, just above the right edge of the desk */
+.sound { position: absolute; z-index: 5; min-height: 36px; padding: 0 4px; display: flex; align-items: center; gap: 6px; font: 400 14px/1 'Inter', sans-serif; color: #8b91a0; background: none; border: 0; cursor: pointer; transition: color 0.2s ease, scale 0.2s ease; }
+.sound:hover { color: var(--ink); }
+.sound[aria-pressed="true"] { color: #7c8392; }
+.sound:hover { color: var(--ink); }
+.sound:focus-visible { outline: 3px solid var(--teal); outline-offset: 3px; }
+.sound svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.wave { display: none; } [aria-pressed="true"] .wave { display: inline; } [aria-pressed="true"] .mute { display: none; }
+@media (max-width: 1000px) { .sound { display: none; } }
+
+@keyframes drift { to { transform: translateX(400%); } }
+@keyframes sway { 0%, 100% { transform: rotate(-0.7deg); } 50% { transform: rotate(0.7deg); } }
+
+/* Window SVG renders OVER the cloud bg */
+.window-panel .window-svg-wrap {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+}
+.window-panel .window-svg-wrap :is(svg, img) { width: 100%; height: 100%; display: block; }
+
+/* FAIRY LIGHTS - secondary decoration, smaller, top-right corner */
+.fairy-lights {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: clamp(260px, 28vw, 460px);
+  aspect-ratio: 613 / 185;
+  z-index: 4;
+  pointer-events: none;
+}
+
+/* LEFT-SIDE FAIRY LIGHTS — desktop only, mirror of the right.
+   SVG viewBox 348×183. Width is scaled so its bulbs match the right side's:
+   left viewBox is ~56.8% of right viewBox, so we use ~56.8% of right width. */
+.fairy-lights--left {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: auto;
+  width: clamp(148px, 16vw, 261px);
+  aspect-ratio: 348 / 183;
+  z-index: 4;
+  pointer-events: none;
+}
+.fairy-lights :is(svg, img) { width: 100%; height: 100%; display: block; overflow: visible; }
+
+/* ATULYA LOGO - top-left corner, ABOVE everything else.
+   Never overlapped by any other element. */
+.atulya-logo {
+  position: absolute;
+  top: clamp(16px, 2vh, 32px);
+  left: clamp(16px, 1.6vw, 36px);
+  width: clamp(70px, 7.5vw, 120px);
+  aspect-ratio: 126 / 67;
+  z-index: 50;            /* highest — above everything */
+  pointer-events: none;
+}
+.atulya-logo :is(svg, img) { width: 100%; height: 100%; display: block; }
+
+/* (Cat note is now positioned inside .desk-right as .item-cat-note) */
+
+/* ==========================================================================
+   THE DESK CANVAS — a single absolutely-positioned container with aspect
+   ratio 1400:621 (matching the table SVG's viewBox). The table SVG is the
+   BACKGROUND of this canvas. All desk items are positioned absolutely
+   inside this canvas using percentages of the canvas's coordinate space.
+
+   The cream surface of the table SVG runs from y=446 to y=605 (in the
+   SVG's 1400×621 coordinate space). So:
+     - Table top edge:    y=446  → bottom: ((621-446)/621)*100% = 28.18%
+     - The dark line:     y=605
+     - Bottom edge:       y=621
+
+   Items rest ON the table top, meaning their item.bottom-y in canvas
+   coordinates = 446. Using `bottom: 28.18%` (which equals (621-446)/621)
+   places an item's bottom flush with the table top line.
+
+   The canvas itself has max-width 1400px and is centered horizontally.
+   A full-bleed cream background (the .table-bg) extends the table edge
+   to edge on wide screens.
+   ========================================================================== */
+
+/* ==========================================================================
+   CREAM STRIPE = THE TABLE. A simple full-width div at the bottom of the
+   viewport. Height scales with viewport. Dark line on top edge (the table
+   edge). Dark lip at bottom. Items dip INTO this stripe so they sit ON the
+   table like real objects, not floating above it.
+   ========================================================================== */
+.cream-stripe {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: clamp(180px, 22vh, 260px);
+  background: #F1ECDC;
+  border-top: 2px solid #1B2334;
+  z-index: 3;
+  pointer-events: none;
+}
+.cream-stripe::after {
+  /* Dark lip at the very bottom — visual depth */
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 16px;
+  background: #D4D1BB;
+  border-top: 1px solid #1B2334;
+  border-bottom: 2px solid #1B2334;
+}
+
+/* ==========================================================================
+   DESK STAGE — centered max-width container holding three flex clusters.
+   Anchored to the cream stripe with its baseline (var(--dip)) ABOVE the
+   cream bottom by 40-50% of the cream height, so each item's LOWER portion
+   dips INTO the cream like a real object on a table.
+   ONE shared --scale variable drives every desk item's width so the
+   stroke weights stay visually balanced (the requested rule).
+   ========================================================================== */
+.desk-stage {
+  /* --scale-100 is a LENGTH in px, representing the visual scale × 100.
+     (CSS calc() can't reliably do length × unitless var() when the var
+     holds a clamp(). So we encode "scale" as a px length, multiply
+     native-width × that, then divide by 100 in each consumer.)
+     Mapping: scale = (0.045 * vw_px) / 100 + 0.5
+     So --scale-100 = 0.045 * 100vw + 50px (× 100 baked in)
+     At vw=1456 → 65.5 + 50 = 115.5px → scale 1.155
+     At vw=600 → 27 + 50 = 77px → scale 0.77
+     Clamped to (55, 125) so visual scale is between 0.55 and 1.25. */
+  --scale-100: clamp(55px, calc(0.045 * 100vw + 50px), 125px);
+  --dip:   clamp(40px, 6vh, 80px);
+
+  position: absolute;
+  left: 50%;
+  bottom: var(--dip);
+  transform: translateX(-50%);
+  width: min(1100px, 94vw);
+  z-index: 10;
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: flex-end;
+  gap: clamp(12px, 2.2vw, 40px);
+  pointer-events: none;
+}
+.desk-stage > * { pointer-events: auto; }
+
+.desk-left,
+.desk-right {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-end;
+  gap: clamp(2px, 0.4vw, 8px);
+}
+.desk-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+}
+
+/* All items keep native aspect ratios. width set per item using --scale. */
+.item { position: relative; pointer-events: auto; display: block; }
+.item :is(svg, img) { width: 100%; height: auto; display: block; }
+
+.item-resume, .item-monitor, .item-keyboard, .item-cat-note, .item-mobile {
+  cursor: pointer;
+  transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1),
+              filter 0.4s ease;
+}
+
+/* ----------------------------------------------------------------------
+   ITEM SIZES — fully proportional. Every item's width = its native SVG
+   viewBox width × --scale, BUT each item is then weighted by a multiplier
+   measured from the reference composition. (The source SVG widths give
+   each item's drawing-space size, but the reference shows them at
+   different relative scales — e.g. keyboard cluster is shrunk vs monitor.)
+
+   Reference-measured ratios (item width as fraction of monitor width):
+     monitor    1.000 ← reference
+     keyboard   0.675 (vs native 1.178 → renders at 0.573× native)
+     resume     0.482 (vs native 0.547 → renders at 0.881× native)
+     books      0.458 (vs native 0.556 → renders at 0.824× native)
+     mobile     0.398 (vs native 0.371 → renders at 1.071× native)
+     cat-frame  0.229 (vs native 0.310 → renders at 0.739× native)
+     pen-stand  0.145 (vs native 0.173 → renders at 0.838× native)
+
+   The per-item px values below = native_width × ref_ratio.
+   ---------------------------------------------------------------------- */
+
+.item-resume {
+  width: calc(165 * var(--scale-100) / 100);
+  transform: rotate(-4deg);
+  transform-origin: bottom center;
+  z-index: 13;
+  margin-right: calc(-10 * var(--scale-100) / 100);  /* light overlap, mostly side-by-side */
+}
+.item-resume:hover {
+  transform: rotate(-4deg) scale(1.08);
+  filter: drop-shadow(0 14px 22px rgba(27, 35, 52, 0.25));
+}
+
+.item-books { width: calc(157 * var(--scale-100) / 100); z-index: 14; }
+
+.item-monitor {
+  width: calc(342 * var(--scale-100) / 100);
+  z-index: 12;
+  margin-bottom: calc(-8 * var(--scale-100) / 100);   /* less overlap → monitor sits higher */
+}
+.item-monitor:hover {
+  transform: scale(1.04);
+  transform-origin: bottom center;
+  filter: drop-shadow(0 18px 28px rgba(27, 35, 52, 0.28));
+}
+
+.item-keyboard { width: calc(333 * var(--scale-100) / 100); z-index: 13; }
+.item-keyboard:hover {
+  transform: scale(1.03);
+  transform-origin: bottom center;
+  filter: drop-shadow(0 14px 22px rgba(27, 35, 52, 0.22));
+}
+
+.item-cat-frame { width: calc(78 * var(--scale-100) / 100); z-index: 11; }
+.item-pen-stand { width: calc(50 * var(--scale-100) / 100); z-index: 11; }
+.item-mobile    { width: calc(136 * var(--scale-100) / 100); z-index: 11; }
+.item-mobile:hover {
+  transform: scale(1.08);
+  filter: drop-shadow(0 14px 22px rgba(27, 35, 52, 0.25));
+}
+
+/* ==========================================================================
+   CAT NOTE — on the WALL, hanging to the RIGHT of the monitor.
+   Native 170×170 square, NOT stretched.
+   Positioned via center+offset so it stays beside the monitor when the
+   viewport widens (instead of drifting to the right wall edge).
+   ========================================================================== */
+.item-cat-note {
+  position: absolute;
+  width: clamp(130px, 11vw, 170px);
+  bottom: clamp(280px, 36vh, 360px);   /* roughly at monitor-screen height */
+  left: calc(50% + clamp(238px, 20.8vw, 362px));   /* center + offset to the right */
+  z-index: 6;
+  pointer-events: auto;
+}
+.item-cat-note:hover {
+  transform: scale(1.05) rotate(-1deg);
+  filter: drop-shadow(0 14px 22px rgba(27, 35, 52, 0.2));
+}
+
+/* FAIRY LIGHTS: each layer holds every fourth bulb and only its opacity changes, which is cheap to draw */
+.glow { position: absolute; inset: 0; animation: twinkle 4s ease-in-out infinite; will-change: opacity; }
+.g2 { animation-delay: -1s; } .g3 { animation-delay: -2s; } .g4 { animation-delay: -3s; }
+@keyframes twinkle { 0%, 45%, 100% { opacity: 1; } 65%, 80% { opacity: 0.12; } }
+
+/* PAPER TAGS: the label beside a hovered item, and the first hint */
+.tag {
+  position: fixed;
+  z-index: 60;
+  pointer-events: none;
+  background: #fff;
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+  box-shadow: 4px 5px 0 rgba(27, 35, 52, 0.14);
+  white-space: nowrap;
+}
+.tag {
+  left: 0;
+  top: 0;
+  padding: 9px 16px 10px;
+  display: grid;
+  gap: 2px;
+  text-align: center;
+  opacity: 0;
+  rotate: -1.5deg;
+  scale: 0.94;
+  transition: opacity 0.18s ease, scale 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.tag.visible { opacity: 1; scale: 1; }
+.tag b { font-size: 16px; font-weight: 600; line-height: 1.25; letter-spacing: -0.2px; }
+.tag span { font-size: 13px; line-height: 1.35; color: var(--ink-soft-2); }
+.hint {
+  position: absolute;
+  z-index: 5;
+  pointer-events: none;
+  left: 50%;
+  top: calc(15.4vw + 34px);
+  translate: -50% 0;
+  text-align: center;
+  font-size: 15px;
+  line-height: 1.5;
+  color: #9da2ae;
+  white-space: nowrap;
+  transition: opacity 0.6s ease;
+  font-weight: 300;
+}
+.hint.gone { opacity: 0; }
+.hint.short span { display: none; }
+.hint.side { white-space: normal; width: 180px; font-size: 15px; }
+
+/* OVERLAYS */
+.overlay {
+  position: fixed; inset: 0;
+  background: rgba(27, 35, 52, 0.55);
+  z-index: 200;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.35s ease, visibility 0s 0.35s;
+  display: flex; align-items: center; justify-content: center;
+  padding: 40px;
+}
+/* Only an open popup blurs the room, and the room holds still behind it */
+.overlay.active { opacity: 1; visibility: visible; pointer-events: all; transition-delay: 0s; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+body:has(.overlay.active, .photo-modal.active) .scene * { animation-play-state: paused !important; }
+
+.panel {
+  background: var(--paper);
+  max-width: 980px;
+  width: 100%;
+  max-height: 88vh;
+  overflow-y: auto;
+  padding: 48px 56px;
+  border-radius: 14px;
+  position: relative;
+  transform: scale(0.95) translateY(20px);
+  transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+  box-shadow: 0 40px 90px rgba(27, 35, 52, 0.35);
+}
+.overlay.active .panel { transform: scale(1) translateY(0); }
+
+.close-btn {
+  position: absolute; top: 18px; right: 18px;
+  width: 40px; height: 40px; border-radius: 50%;
+  background: transparent; border: 1.5px solid var(--ink-soft);
+  color: var(--ink-soft); font-size: 22px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.25s ease; z-index: 5;
+}
+.close-btn:hover { background: var(--ink); color: #fff; transform: rotate(90deg); border-color: var(--ink); }
+
+.panel h2 {
+  font-family: var(--font-display);
+  font-size: 32px; font-weight: 700; color: var(--ink);
+  margin-bottom: 6px; letter-spacing: -0.3px; line-height: 1.1;
+}
+.panel .subtitle {
+  font-family: inherit;
+  font-size: 23px; color: var(--teal); margin-bottom: 32px;
+}
+
+/* PROJECT TILES — Framer-style horizontal cards: preview image on the left,
+   text content on the right. One tile per row on desktop. */
+.projects-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  margin-top: 24px;
+}
+.project-card {
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  gap: 0;
+  background: var(--card-bg, #F5F1E4);
+  border-radius: 16px;
+  border: 1.5px solid rgba(27, 35, 52, 0.08);
+  transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+  cursor: pointer;
+  overflow: hidden;
+  text-align: left;
+  font-family: inherit;
+  padding: 0;
+  min-height: 260px;
+}
+.project-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 14px 34px rgba(27, 35, 52, 0.14);
+  border-color: var(--accent);
+}
+.project-card:disabled,
+.project-card[aria-disabled="true"] {
+  cursor: default;
+}
+.project-card:disabled:hover,
+.project-card[aria-disabled="true"]:hover {
+  transform: none;
+  box-shadow: none;
+  border-color: rgba(27, 35, 52, 0.08);
+}
+.project-card .tile-visual {
+  padding: 24px 20px 0 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.project-card .tile-visual img,
+.project-card .tile-visual svg {
+  width: 100%;
+  height: auto;
+  max-height: 240px;
+  object-fit: contain;
+  display: block;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 6px 18px rgba(27, 35, 52, 0.12);
+}
+.project-card .tile-content {
+  padding: 32px 32px 32px 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.project-card .tag {
+  font-family: var(--font-display);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 1.4px;
+  color: var(--accent);
+  font-weight: 700;
+  margin-bottom: 14px;
+  display: block;
+}
+.project-card h3 {
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 14px;
+  line-height: 1.2;
+  letter-spacing: -0.2px;
+}
+.project-card p {
+  font-size: 14.5px;
+  color: var(--ink-soft-2);
+  line-height: 1.6;
+  margin-bottom: 22px;
+}
+.project-card .read-more {
+  font-family: var(--font-display);
+  font-size: 14px;
+  color: var(--ink);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  background: #fff;
+  border-radius: 100px;
+  border: 1.5px solid rgba(27, 35, 52, 0.12);
+  transition: all 0.25s ease;
+  align-self: flex-start;
+}
+.project-card:hover .read-more {
+  background: var(--ink);
+  color: #fff;
+  border-color: var(--ink);
+}
+.project-card .read-more.disabled,
+.project-card[aria-disabled="true"] .read-more {
+  background: transparent;
+  border-style: dashed;
+  color: var(--ink-soft);
+  font-family: inherit;
+  font-size: 19px;
+  letter-spacing: 0;
+  text-transform: none;
+  font-weight: 600;
+  padding: 6px 16px;
+}
+.project-card[aria-disabled="true"]:hover .read-more {
+  background: transparent;
+  color: var(--ink-soft);
+  border-color: rgba(27, 35, 52, 0.2);
+}
+
+/* Mobile: tiles stack vertically (image on top, text below) */
+@media (max-width: 720px) {
+  .project-card { grid-template-columns: 1fr; min-height: 0; }
+  .project-card .tile-visual { padding: 20px 20px 0 20px; }
+  .project-card .tile-content { padding: 20px 24px 24px; }
+  .project-card h3 { font-size: 20px; }
+}
+
+.case-study { display: none; }
+.case-study.active { display: block; }
+.resume-content h3 { font-family: var(--font-display); font-size: 12px; font-weight: 700; color: var(--teal); margin: 28px 0 14px; padding-bottom: 8px; border-bottom: 1.5px solid rgba(27, 35, 52, 0.1); text-transform: uppercase; letter-spacing: 2px; }
+.resume-content .entry { margin-bottom: 20px; }
+.resume-content .entry-header { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px; }
+.resume-content .entry-title { font-family: var(--font-display); font-weight: 700; font-size: 16px; color: var(--ink); }
+.resume-content .entry-date { font-family: var(--font-display); font-size: 11px; color: var(--teal); letter-spacing: 0.8px; font-weight: 600; }
+.resume-content .entry-sub { font-family: inherit; font-size: 19px; color: var(--teal); margin-bottom: 6px; }
+.resume-content .entry p { font-size: 14px; color: var(--ink-soft-2); line-height: 1.65; }
+.skills-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.skill-chip { background: #fff; padding: 5px 14px; border-radius: 100px; font-family: var(--font-display); font-size: 12px; color: var(--ink); border: 1.5px solid rgba(27, 35, 52, 0.12); font-weight: 500; }
+.download-link { display: inline-block; margin-top: 12px; padding: 11px 22px; background: var(--teal); color: #fff; text-decoration: none; border-radius: 100px; font-family: var(--font-display); font-size: 14px; font-weight: 700; transition: all 0.2s ease; }
+.download-link:hover { background: var(--teal-dark); transform: translateY(-2px); box-shadow: 0 8px 18px rgba(44, 138, 156, 0.3); }
+
+.contacts-list { margin-top: 24px; }
+.contact-item { display: flex; align-items: center; padding: 18px 0; border-bottom: 1.5px solid rgba(27, 35, 52, 0.08); gap: 18px; transition: all 0.2s ease; cursor: pointer; text-decoration: none; color: inherit; }
+.contact-item:hover { padding-left: 12px; background: linear-gradient(90deg, rgba(27, 35, 52, 0.04), transparent); }
+.contact-icon { width: 46px; height: 46px; border-radius: 50%; background: #fff; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; border: 1.5px solid rgba(27, 35, 52, 0.12); }
+.contact-label { font-family: var(--font-display); font-size: 10px; text-transform: uppercase; letter-spacing: 1.8px; color: var(--teal); font-weight: 700; margin-bottom: 3px; }
+.contact-value { font-size: 16px; color: var(--ink); font-weight: 500; }
+
+.panel::-webkit-scrollbar { width: 8px; }
+.panel::-webkit-scrollbar-track { background: transparent; }
+.panel::-webkit-scrollbar-thumb { background: rgba(27, 35, 52, 0.2); border-radius: 4px; }
+
+@media (max-width: 768px) {
+  .panel { padding: 32px 24px; }
+  .panel h2 { font-size: 24px; }
+  .case-header h2 { font-size: 22px; }
+}
+
+/* BULLETIN BOARD - stuck to top center. Smaller width so it's clearly
+   the primary top element next to the secondary fairy lights. */
+.bulletin-board {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: clamp(360px, 38vw, 600px);
+  aspect-ratio: 575 / 233;
+  z-index: 3;
+  pointer-events: none;
+}
+.bulletin-board > * { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+/* ======================================================================
+   RESPONSIVE: ELONGATED / NARROWER LAPTOP SCREENS
+   The bulletin board, fairy lights, and logo should stick to the very
+   top (top: 0). Hide the window if it would crash into the bulletin
+   board (when there's not enough horizontal space). 
+   ====================================================================== */
+
+/* Tighten top-anchored elements at narrower widths */
+@media (max-width: 1200px) and (min-width: 769px) {
+  .bulletin-board {
+    top: 0;
+    width: clamp(340px, 44vw, 560px);
+  }
+  .fairy-lights {
+    top: 0;
+    width: clamp(240px, 26vw, 380px);
+  }
+  .atulya-logo {
+    top: 14px;
+  }
+}
+
+/* Hide the window below 1000px (per PDF: window goes away when within
+   120px of the bulletin board) */
+@media (max-width: 1000px) and (min-width: 769px) {
+  .window-panel { display: none; }
+}
+
+/* ======================================================================
+   RESPONSIVE: WIDE SCREEN — items stay in their canvas (capped at 1400px
+   wide); the .table-bg full-bleed strip extends the cream surface to
+   both viewport edges automatically.
+   ====================================================================== */
+
+/* ======================================================================
+   RESPONSIVE: MOBILE — stacked vertical layout per the PDF reference:
+   logo (top-left) + fairy lights (top-right) + bulletin board (center) +
+   cat note (centered, between board and desk) + desk with centered
+   monitor + resume (bottom-left of desk).
+   ====================================================================== */
+@media (max-width: 768px) {
+  html, body {
+    overflow-y: auto;
+    overflow-x: hidden;
+    height: auto;
+    min-height: 100vh;
+  }
+  .scene {
+    position: relative;
+    min-height: 100vh;
+    padding-bottom: 12px;
+  }
+
+  /* Hide the window on mobile */
+  .window-panel { display: none; }
+
+  /* Logo top-left, smaller, ALWAYS on top */
+  .atulya-logo {
+    top: 10px;
+    left: 12px;
+    right: auto;
+    width: 76px;
+    z-index: 50;
+  }
+
+  /* Fairy lights: smaller, anchored top-right on mobile. Left-side hidden. */
+  .fairy-lights {
+    width: 70vw;
+    right: 0;
+    left: auto;
+    top: 0;
+  }
+  .fairy-lights--left { display: none; }
+
+  /* Bulletin board hidden on mobile — its access (contacts) moves to the
+     phone on the desk via JS retargeting. */
+  .bulletin-board { display: none; }
+
+  /* On mobile: monitor + keyboard + resume + mobile-phone visible; rest hidden per PDF */
+  .item-books,
+  .item-cat-frame,
+  .item-pen-stand {
+    display: none;
+  }
+
+  /* Cat note on mobile: float above the desk in the clear band between
+     the bulletin board and the monitor. The bottom value is high enough
+     to clear the monitor top edge. */
+  .item-cat-note {
+    position: absolute;
+    top: auto;
+    right: auto;
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: clamp(440px, 56vh, 540px);
+    width: clamp(120px, 36vw, 160px);
+    z-index: 6;
+  }
+  .item-cat-note:hover {
+    transform: translateX(-50%) scale(1.05) rotate(-1deg);
+  }
+
+  /* Desk stage: smaller scale, centered. Resume floats off to left. */
+  .desk-stage {
+    --scale: clamp(0.42, 1.3vw + 0.15, 0.75);
+    --dip: clamp(28px, 4vh, 55px);
+    width: 96vw;
+    justify-content: center;
+    gap: 0;
+  }
+  .desk-left {
+    position: absolute;
+    left: 2vw;
+    bottom: 0;
+  }
+  /* desk-right wrapper kept visible so item-mobile can absolutely position
+     relative to .desk-stage; siblings (cat-frame, pen-stand) hidden above. */
+  .desk-right {
+    position: absolute;
+    right: 2vw;
+    bottom: 0;
+    display: block;
+    width: auto;
+  }
+  /* The phone — sits to the right of the keyboard on the desk, takes over
+     the contacts role on mobile (the bulletin board is hidden up top). */
+  .item-mobile {
+    position: relative;
+    width: clamp(72px, 22vw, 110px);
+    transform: rotate(-8deg);
+    z-index: 12;
+  }
+  .item-mobile:hover {
+    transform: rotate(-8deg) scale(1.06);
+  }
+
+  .item-resume { width: calc(165 * var(--scale-100) / 100); transform: rotate(-6deg); margin-right: 0; }
+  .item-resume:hover { transform: rotate(-6deg) scale(1.08); }
+
+  .item-monitor { width: calc(342 * var(--scale-100) / 100); margin-bottom: calc(-12 * var(--scale-100) / 100); }
+  .item-monitor:hover { transform: scale(1.04); }
+
+  .item-keyboard { width: calc(261 * var(--scale-100) / 100); }
+  .item-keyboard:hover { transform: scale(1.03); }
+
+  .tag { display: none; }
+  .hint { font-size: 15px; }
+}
+
+/* Very small screens — tighten further */
+@media (max-width: 420px) {
+  .atulya-logo { width: 64px; }
+  .cream-stripe { height: clamp(150px, 20vh, 180px); }
+}
+/* ===== EMPLOYMENT TIMELINE (About Me overlay) ===== */
+.timeline-card {
+  background: #1B2334;
+  border-radius: 14px;
+  padding: 40px 36px;
+  margin-top: 32px;
+  color: #fff;
+}
+.timeline-card .timeline-title {
+  font-family: inherit;
+  font-size: 26px;
+  color: #F5DC7B;
+  margin-bottom: 24px;
+  text-align: center;
+}
+.timeline {
+  display: grid;
+  grid-template-columns: 140px 22px 1fr;
+  column-gap: 20px;
+  row-gap: 0;
+  align-items: start;
+}
+.timeline-date {
+  font-family: 'Inter', sans-serif;
+  font-size: 16px;
+  color: #fff;
+  padding-top: 2px;
+  line-height: 1.4;
+  text-align: right;
+}
+.timeline-marker {
+  position: relative;
+  width: 22px;
+  height: 100%;
+  min-height: 110px;
+  display: flex;
+  justify-content: center;
+}
+.timeline-marker .dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  margin-top: 4px;
+  z-index: 2;
+  flex-shrink: 0;
+}
+.timeline-marker .line {
+  position: absolute;
+  top: 22px;
+  bottom: -8px;
+  left: 50%;
+  width: 1px;
+  background: rgba(255,255,255,0.45);
+  transform: translateX(-50%);
+}
+.timeline-row:last-child .timeline-marker .line { display: none; }
+.timeline-row.current .dot {
+  background: #F5DC7B;
+  border: 2px solid #F5DC7B;
+}
+.timeline-row:not(.current) .dot {
+  background: transparent;
+  border: 2px solid #EB9486;
+}
+.timeline-body {
+  padding-bottom: 24px;
+}
+.timeline-row:last-child .timeline-body { padding-bottom: 0; }
+.timeline-role {
+  font-family: 'Inter', sans-serif;
+  font-size: 18px;
+  font-weight: 500;
+  margin-bottom: 8px;
+  line-height: 1.3;
+}
+
+
+.timeline-desc {
+  font-family: 'Inter', sans-serif;
+  font-size: 15px;
+  color: rgba(255,255,255,0.65);
+  line-height: 1.6;
+}
+/* Mobile: stack date above role, marker in between */
+@media (max-width: 640px) {
+  .timeline {
+    grid-template-columns: 22px 1fr;
+    column-gap: 16px;
+  }
+  .timeline-date {
+    grid-column: 2;
+    text-align: left;
+    font-size: 14px;
+    color: rgba(255,255,255,0.7);
+    margin-bottom: 4px;
+    padding-top: 0;
+  }
+  .timeline-marker {
+    grid-column: 1;
+    grid-row: span 2;
+  }
+  .timeline-body {
+    grid-column: 2;
+  }
+  .timeline-card { padding: 32px 22px; }
+}
+
+/* ===== BULLETIN BOARD PHOTOS — hover state + click modal ===== */
+/* SVG <a> elements with class bb-photo are the clickable photo hotspots. */
+.bb-photo {
+  cursor: pointer;
+  outline: none;
+  /* The parent .bulletin-board has pointer-events:none, so re-enable here. */
+  pointer-events: auto;
+  /* Transform origin = centre of the photo, so the zoom + rotate look balanced. */
+  transform-box: fill-box;
+  transform-origin: center center;
+  /* Glow fades in slightly slower than the zoom so it has time to bloom. */
+  transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1),
+              filter   0.42s ease-out;
+}
+.bb-photo > rect {
+  /* The rect itself shouldn't intercept events differently — let parent handle. */
+  transition: inherit;
+}
+/* Hover state: zoom in, rotate to straight (0°), and glow.
+   The photos have varying SVG-attribute rotations (-23°, +13°, -5°, -1°);
+   applying `rotate(0deg)` via CSS overrides them to straighten the photo,
+   reading as the photo "presenting itself" forward.
+   A small shadow lifts it off the board. */
+.bb-photo:hover,
+.bb-photo:focus-visible {
+  transform: rotate(0deg) scale(1.15);
+  filter: drop-shadow(2px 5px 5px rgba(40, 42, 60, 0.28));
+}
+/* When a photo is being focused via keyboard, give a subtle ring */
+.bb-photo:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 2px;
+}
+
+/* MODAL — uses same pattern as project overlays for visual consistency */
+.photo-modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(27, 35, 52, 0.78);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+  transition: opacity 0.28s ease, visibility 0s 0.28s;
+  padding: 4vh 4vw;
+}
+.photo-modal.active {
+  opacity: 1;
+  visibility: visible;
+  transition-delay: 0s;
+  pointer-events: auto;
+}
+.photo-modal__inner {
+  position: relative;
+  max-width: min(90vw, 1000px);
+  max-height: 92vh;
+  transform: scale(0.94);
+  transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.photo-modal.active .photo-modal__inner {
+  transform: scale(1);
+}
+.photo-modal__img {
+  display: block;
+  max-width: 100%;
+  max-height: 92vh;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: 6px;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5),
+              0 12px 32px rgba(0, 0, 0, 0.35);
+  background: #fff;
+}
+.photo-modal__close {
+  position: absolute;
+  top: -14px;
+  right: -14px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: none;
+  background: #fff;
+  color: var(--ink);
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  transition: transform 0.2s ease, background 0.2s ease;
+  z-index: 2;
+  font-family: 'Inter', sans-serif;
+  font-weight: 300;
+}
+.photo-modal__close:hover {
+  transform: scale(1.08) rotate(90deg);
+  background: var(--teal);
+  color: #fff;
+}
+.photo-modal__close:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 3px;
+}
+/* Body scroll-lock when modal is open */
+body.photo-modal-open {
+  overflow: hidden;
+}
+/* On mobile the bulletin board is hidden anyway, so we don't need
+   to bother with mobile-specific tweaks for the modal itself. */
+
+
+/* Keyboard: desk items can be reached with Tab */
+[data-label]:focus-visible { outline: 3px solid var(--teal); outline-offset: 6px; border-radius: 8px; }
+
+/* People who ask their device for less movement get a still room */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition-duration: 0.01ms !important; }
+}
+
+
+/* ======================================================================
+   DEPTH: one light source, the window on the left. Surfaces get darker
+   where light does not reach: the back of the desk, the line where wall
+   and desk meet, the far corner of the room.
+   ====================================================================== */
+:root { --desk: clamp(180px, 22vh, 260px); }
+@media (max-width: 420px) { :root { --desk: clamp(150px, 20vh, 180px); } }
+.scene { background: #F7F7F7; }
+.daylight {
+  position: absolute; inset: 0 0 var(--desk); z-index: 1; pointer-events: none;
+  background:
+    linear-gradient(to top, rgba(120, 120, 130, 0.17), rgba(120, 120, 130, 0) 13px),
+    linear-gradient(to top, rgba(150, 150, 160, 0.1), rgba(150, 150, 160, 0) 130px),
+    linear-gradient(100deg, #F5F6F7 8%, #F5F5F6 42%, #F4F4F5 75%, #F0F0F1);
+}
+/* Sunlight through the two window panes, across the wall and on over the desk */
+.daylight::before, .cream-stripe::before { content: ''; position: absolute; inset: 0; background-size: 100% 100%; transition: opacity var(--fade, 5s) ease; }
+.daylight::before { background-image: url(assets/desk/sun-wall.svg); }
+.cream-stripe::before { background-image: url(assets/desk/sun-desk.svg); }
+.scene[data-sky="rain"] :is(.daylight, .cream-stripe)::before { opacity: 0; }
+
+/* The side wall, where the room turns a corner: the same wall, one shade deeper */
+.sidewall {
+  position: absolute; top: 0; right: 0; bottom: 0; width: 6vw; z-index: 3; pointer-events: none;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--desk) * 0.1), 0 calc(100% - var(--desk) + 2px));
+  background: linear-gradient(to right, #E6E6E8, #EFEFF0 75%);
+  border-left: 1.5px solid #CFCFD3;
+}
+/* The table's right edge: the same ink line as its back edge, running along the side wall */
+.sidewall::after {
+  content: ''; position: absolute; inset: 0 0 0 -1.5px; background: #1B2334;
+  clip-path: polygon(0 calc(100% - var(--desk) - 2px), 100% calc(100% - var(--desk) * 0.1 - 4px), 100% calc(100% - var(--desk) * 0.1), 0 calc(100% - var(--desk) + 2px));
+}
+@media (max-width: 1199px) { .sidewall { display: none; } }
+/* Rain: a light lilac-blue wash, so the room turns cool but not gloomy */
+.scene::after { content: ''; position: absolute; inset: 0; z-index: 9; pointer-events: none; background: #D0D6E0; mix-blend-mode: multiply; opacity: 0; transition: opacity var(--fade, 5s) ease; }
+.scene[data-sky="rain"]::after { opacity: 1; }
+.scene[data-sky="rain"] { background-color: #F7F7F7; }
+.scene[data-sky="rain"] .sky { background: #B4C6D1; }
+
+/* The desk: cream near you, honey at the back and away from the window */
+.cream-stripe {
+  background:
+    linear-gradient(rgba(150, 134, 88, 0.28), rgba(150, 134, 88, 0) 11px),
+    linear-gradient(rgba(190, 176, 132, 0.28), rgba(190, 176, 132, 0.08) 52%, rgba(190, 176, 132, 0) 78%),
+    linear-gradient(96deg, #F6F2E4, #F1ECDC 50%, #E9E3CF);
+}
+.cream-stripe::after { background: linear-gradient(#D8D5C0, #C9C5AC); box-shadow: 0 -3px 0 -1px #FBF8EE; }
+
+/* On the wall: flat against it, so the shadow is short */
+.bulletin-board::before, .item-cat-note::before { content: ''; position: absolute; z-index: -1; pointer-events: none; }
+.bulletin-board::before { inset: 0 0.5% 6% 0.5%; border-radius: 10px; box-shadow: 7px 9px 4px rgba(110, 110, 122, 0.22); }
+.item-cat-note::before { inset: 6% 3% 4% 3%; box-shadow: 5px 6px 3px rgba(110, 110, 122, 0.22); }
+
+/* On the desk: shadows start exactly where each object touches it */
+.item-resume::after, .item-books::after, .item-keyboard::after, .item-monitor::after, .item-cat-frame::after, .item-pen-stand::after, .item-mobile::after {
+  content: ''; position: absolute; z-index: -1; pointer-events: none; background-size: 100% 100%;
+}
+.item-resume::after { inset: -42.11% -21.39%; background-image: url(assets/desk/shade-resume.svg); }
+.item-books::after { inset: -33.33% -21.05%; background-image: url(assets/desk/shade-books.svg); }
+.item-keyboard::after { inset: -39.22% -8.79%; background-image: url(assets/desk/shade-keyboard.svg); }
+.item-monitor::after { inset: -14.81% -11.70%; background-image: url(assets/desk/shade-monitor.svg); }
+.item-cat-frame::after { inset: -26.14% -37.74%; background-image: url(assets/desk/shade-frame.svg); }
+.item-pen-stand::after { inset: -32.26% -67.80%; background-image: url(assets/desk/shade-pens.svg); }
+.item-mobile::after { inset: -57.14% -31.50%; background-image: url(assets/desk/shade-phone.svg); }
+
+/* Nearer things move very slightly more with the mouse, see depth.js */
+.shifts { will-change: translate; }
+
+/* The grey board picks up the warmth of the room */
+.bulletin-board > img { filter: none; }
+
+/* No window on narrow screens, so no window-shaped sunlight either */
+@media (max-width: 1000px) { .daylight::before, .cream-stripe::before { display: none; } }
+
+/* When rain dims the room, the screen becomes a light of its own:
+   it brightens, and its pale blue falls on the wall behind it */
+.item-monitor::before, .lit { content: ''; position: absolute; pointer-events: none; opacity: 0; transition: opacity var(--fade, 5s) ease; }
+.item-monitor::before { z-index: -1; inset: -40% -32% 9%; background: radial-gradient(closest-side, rgba(236, 246, 255, 1) 38%, rgba(226, 241, 255, 0.72) 60%, rgba(216, 234, 255, 0.28) 80%, rgba(210, 230, 255, 0)); }
+.lit { inset: 3.7% 3.2% 29.3% 2.9%; box-shadow: 0 0 16px 2px rgba(214, 238, 255, 0.8); background: linear-gradient(rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0.1)); }
+.scene[data-sky="rain"] .item-monitor::before, .scene[data-sky="rain"] .lit { opacity: 1; }
+/* Without sun, the shadows on the desk soften too */
+.desk-stage .item::after { transition: opacity var(--fade, 5s) ease; }
+.scene[data-sky="rain"] .desk-stage .item::after { opacity: 0.6; }
+
+/* PROJECTS: one story to read, more to come */
+a.project-card { text-decoration: none; color: inherit; }
+a.project-card:focus-visible { outline: 3px solid var(--teal); outline-offset: 4px; }
+a.project-card .read-more { background: var(--ink); color: #fff; border-color: var(--ink); text-transform: none; letter-spacing: 0; font-weight: 600; font-size: 15px; }
+.more-soon { display: flex; align-items: flex-end; gap: 18px; height: 104px; padding: 0 28px; border: 1.5px dashed rgba(27, 35, 52, 0.24); border-radius: 16px; overflow: hidden; }
+.more-soon img { height: 76px; width: auto; display: block; }
+.more-soon p { align-self: center; font-size: 17px; font-weight: 500; color: var(--ink-soft-2); margin: 0; }
+/* The story opens over the desk, full screen */
+.story { position: fixed; inset: 0; z-index: 400; background: #fff; opacity: 0; visibility: hidden; transition: opacity 0.35s ease, visibility 0.35s; }
+.story.open { opacity: 1; visibility: visible; }
+.story iframe { width: 100%; height: 100%; border: 0; display: block; }
+@media (max-width: 720px) { .more-soon { height: 92px; gap: 14px; padding: 0 20px; } .more-soon img { height: 62px; } .more-soon p { font-size: 15px; } }
+
+/* Resume and books side by side with a little air, and the hovered one always on top */
+@media (min-width: 1001px) { .item-resume { margin-right: calc(12 * var(--scale-100) / 100); margin-left: calc(-22 * var(--scale-100) / 100); } }
+.item-resume:hover, .item-keyboard:hover, .item-mobile:hover { z-index: 15; }
+@media (max-width: 768px) { .desk-left { left: -1.5vw; } .item-resume { width: calc(148 * var(--scale-100) / 100); } }
+
+/* ======================================================================
+   POPUPS: the same type, buttons and quiet colours as the case study
+   ====================================================================== */
+.panel .subtitle { font-size: 19px; font-weight: 300; font-style: italic; color: #5b6178; line-height: 1.4; margin-bottom: 30px; }
+.btn, a.project-card .read-more { display: inline-flex; align-items: center; align-self: flex-start; min-height: 42px; padding: 0 18px; border: 0; border-radius: 8px; background: #111; color: #fff; font: 500 16px/1 'Inter', sans-serif; letter-spacing: 0; text-transform: none; text-decoration: none; transition: background 0.2s ease; }
+.btn:hover, a.project-card:hover .read-more { background: #3a3a3a; color: #fff; }
+.close-btn { border-radius: 8px; }
+
+/* The project: its screen runs off the left and bottom edge of the card */
+.projects-grid { gap: 20px; }
+a.project-card { --card-bg: #E3EEF4; --accent: rgba(27, 35, 52, 0.2); grid-template-columns: 1.2fr 1fr; border: 0; min-height: 300px; }
+a.project-card .tile-visual { padding: 36px 0 0; align-items: flex-end; justify-content: flex-start; }
+a.project-card .tile-visual img { max-height: none; border: 7px solid rgba(27, 35, 52, 0.09); border-width: 7px 7px 0 0; background-clip: padding-box; border-radius: 0 18px 0 0; box-shadow: none; }
+a.project-card .tile-content { padding: 32px 36px; }
+a.project-card h3 { font-size: 25px; font-weight: 600; }
+a.project-card p { font-size: 16px; line-height: 1.55; }
+.more-soon { justify-content: center; align-items: flex-end; gap: 16px; border: 0; background: #F4F0E3; }
+.more-soon p { font-size: 17px; font-weight: 400; color: #5b6178; }
+
+/* Resume and contacts */
+.resume-content h3 { font-size: 15px; font-weight: 500; letter-spacing: 0; text-transform: none; color: #5b6178; }
+.resume-content .entry-date { font-size: 14px; font-weight: 400; letter-spacing: 0; text-transform: none; }
+.resume-content .entry-sub { font-size: 15px; font-weight: 400; }
+.contact-label { font-size: 14px; font-weight: 400; letter-spacing: 0; text-transform: none; }
+
+/* Work history in About */
+.timeline-card { background: #F4F0E3; color: #2c3144; padding: 32px 36px 12px; }
+.timeline-card .timeline-title { font-size: 19px; font-weight: 600; color: #2c3144; text-align: left; }
+.timeline-card .timeline-date { color: #5b6178; text-align: left; }
+.signoff { font-size: 17px; font-weight: 300; font-style: italic; color: #5b6178; margin-top: 24px; }
+@media (max-width: 720px) {
+  a.project-card { grid-template-columns: 1fr; }
+  a.project-card .tile-visual { padding: 24px 24px 0 0; }
+  a.project-card .tile-content { padding: 22px 24px 26px; }
+}
+.timeline-row .timeline-role { color: #1b2334; font-weight: 600; }
+.timeline-row .timeline-desc { color: #4a5066; }
+.timeline-row .timeline-marker .line { background: rgba(27, 35, 52, 0.2); }
+.timeline-row:not(.current) .timeline-marker .dot { background: #F4F0E3; border-color: #5b6178; }
+.timeline-row.current .timeline-marker .dot { background: #111; border-color: #111; }
+
+
+/* Both cards get an ink outline, like everything drawn on the desk */
+a.project-card, a.project-card:hover, .more-soon { border: 1.5px solid #1b2334; }
+/* The close button stays in reach while a long popup scrolls */
+.panel > .close-btn { position: sticky; top: -30px; right: auto; margin: -30px -38px -10px auto; background: var(--paper); }
+.panel > .close-btn:hover { background: var(--ink); }
+@media (max-width: 768px) { .panel > .close-btn { top: -20px; margin: -20px -12px -20px auto; } }
+.panel > .close-btn { box-shadow: 0 0 0 6px var(--paper); }
+@media (min-width: 769px) { .resume-content { padding-right: 24px; } }
+
+/* One kind of button everywhere: square with a small, soft corner */
+.close-btn, .photo-modal__close, .contact-icon { border-radius: 8px; }
+.skill-chip { border-radius: 6px; }
+.close-btn:hover { transform: none; }
+.photo-modal__inner { max-width: min(calc(100vw - 140px), 1000px); transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.2s ease; }
+.photo-modal__close { top: 0; right: -54px; border: 1.5px solid var(--ink-soft); box-shadow: none; transition: background 0.2s ease; }
+.photo-modal__close:hover { transform: none; background: var(--ink); }
+.photo-modal::before { content: 'Opening the photo'; position: absolute; color: #fff; font-size: 16px; font-weight: 300; opacity: 0; }
+.photo-modal.loading::before { opacity: 1; transition: opacity 0.2s ease 0.3s; }
+.photo-modal.loading .photo-modal__inner { opacity: 0; }
+
+/* Tablets: the desk fits the width without cutting the resume or the phone */
+@media (min-width: 769px) and (max-width: 1000px) { .desk-stage { --scale-100: calc(0.045 * 100vw + 40px); } }
+/* A phone turned sideways: a smaller desk, board and note so nothing piles up */
+@media (max-height: 480px) and (min-width: 600px) {
+  :root { --desk: 124px; }
+  .cream-stripe { height: var(--desk); }
+  .desk-stage { --scale-100: 62px; --dip: 26px; width: min(680px, 94vw); }
+  .bulletin-board { width: 300px; }
+  .item-cat-note { top: auto; right: auto; left: calc(50% + 185px); bottom: 150px; width: 104px; transform: none; }
+  .hint { display: none; }
+}
+
+/* By day the fairy lights stay quiet; in the rain they come alive */
+@keyframes twinkle-soft { 0%, 45%, 100% { opacity: 0.5; } 65%, 80% { opacity: 0.12; } }
+.scene:not([data-sky="rain"]) .glow { animation-name: twinkle-soft; }
+
+/* THE WINDOW is set into the wall: its frame never moves and throws no shadow on the wall.
+   On hover, the view outside comes a little closer. */
+.view { position: absolute; inset: 0; transform-origin: 46% 62%; transition: transform 0.9s cubic-bezier(0.22, 0.8, 0.3, 1); }
+.window-panel:hover .view, .window-panel:focus-visible .view { transform: scale(1.09); }
+.sky::after { content: ''; position: absolute; inset: 0; pointer-events: none; box-shadow: inset -7px 6px 9px -3px rgba(27, 35, 52, 0.2); }
+
+/* In the rain the things on the desk dim with the room, all but the monitor */
+.desk-stage .item:not(.item-monitor) > img { transition: filter var(--fade, 5s) ease; }
+.scene[data-sky="rain"] .desk-stage .item:not(.item-monitor) > img { filter: brightness(0.84) saturate(0.92); }
+.scene[data-sky="rain"] .sound:not(:hover) { color: #5b6178; }
+/* The monitor's base and stand dim too, so only the screen is bright */
+.stand { position: absolute; inset: 0; pointer-events: none; background: rgba(38, 50, 78, 0.24); opacity: 0; transition: opacity var(--fade, 5s) ease; clip-path: polygon(0.3% 74.3%, 99.6% 74.3%, 99.6% 85%, 98% 86.2%, 60% 86.2%, 62.3% 93%, 67% 97.6%, 67% 99.6%, 33% 99.6%, 33% 97.6%, 37.7% 93%, 40% 86.2%, 2% 86.2%, 0.3% 85%); }
+.scene[data-sky="rain"] .stand { opacity: 1; }
+
+/* ROOM TO BREATHE: on wide but short browser windows (most laptops) everything is sized by height as well as width */
+@media (min-width: 1001px) and (min-height: 481px) {
+  :root { --board: min(clamp(340px, 38vw, 600px), 62vh); }
+  :root { --win: min(clamp(180px, 18vw, 280px), calc((100vh - var(--desk) - 78px) * 261 / 548)); }
+  .window-panel { width: var(--win); }
+  .fairy-lights--left { width: calc(var(--win) * 0.89); }
+  .atulya-logo { width: calc(var(--win) * 0.42); left: calc(var(--win) * 0.09); }
+  .bulletin-board { width: var(--board); }
+  .desk-stage { --scale-100: clamp(62px, min(calc(0.045 * 100vw + 50px), calc((100vh - var(--board) * 0.405 - var(--dip) - 104px) / 3.37)), 125px); }
+}
