@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Redesigning the Inkle Tax dashboard</title>
+<meta name="description" content="How I redesigned the Inkle Tax dashboard around the three things people really came to ask.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Redesigning the Inkle Tax dashboard">
+<meta property="og:description" content="How I redesigned the Inkle Tax dashboard around the three things people really came to ask.">
+<meta property="og:url" content="https://oreo-gif.github.io/tax-dashboard/">
+<meta property="og:image" content="https://oreo-gif.github.io/tax-dashboard/img/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#2c3144;--line2:#1b2334;--soft:#5b6178;--line:#dcdde2;--mark:#fee843;--go:#111;--teal:#2c8a9c;--tint:#d9effb;--desk:#f1ecdc}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden}
+body{background:#f7f7f7;color:var(--soft);font:400 18px/1.55 Inter,system-ui,sans-serif;display:grid;grid-template-rows:minmax(0,1fr) auto}
+h1,h2{margin:0;color:var(--ink);font-weight:600;letter-spacing:-.022em;line-height:1.18;text-wrap:balance}
+h1{font-size:clamp(32px,5.2vw,60px)}h2{font-size:clamp(26px,3.5vw,42px)}p{margin:0;font-weight:300;max-width:46ch;text-wrap:balance}
+small{font-size:14px;line-height:1.5;display:block;max-width:60ch}a{color:var(--go)}button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--go);outline-offset:3px;border-radius:6px}
+mark{color:var(--ink);background:linear-gradient(97deg,#fee84300 .6%,var(--mark) 2.4%,#fee843cc 60%,var(--mark) 97%,#fee84300 99.6%) no-repeat 0 62%/100% 82%;padding:.05em .18em;margin:0 -.18em;-webkit-box-decoration-break:clone;box-decoration-break:clone;border-radius:.3em .1em .35em .15em}
+.deck{position:relative;overflow:hidden;outline:0;touch-action:pan-y pinch-zoom;transition:background-color .3s}
+.s{position:absolute;inset:0;container-type:size;visibility:hidden;background:none!important}.s.act,.s.out{visibility:visible}.s.out{z-index:1;pointer-events:none}
+/* slides fade in place; when two share a picture, only the words and highlights change */
+.act>.in{animation:fade .35s .18s backwards}.out>.in{animation:gone .2s forwards}
+.same>.in{animation:none}.act.same .t{animation:fade .35s .18s backwards}.out.same :is(.t,.sp,.hl){animation:gone .2s forwards}
+.out.same .pic{border-color:transparent;background:none}.out.same .pic img{visibility:hidden}
+@keyframes gone{to{opacity:0}}
+.in{height:100%;overflow-y:auto;padding:clamp(22px,5cqh,56px) max(6vw,20px);display:grid;align-content:safe center;justify-items:center;text-align:center;gap:clamp(16px,3.6cqh,34px)}
+.t{display:grid;gap:14px;justify-items:center}
+.eye{font-size:16px;font-weight:500;line-height:1.3;color:#1d7886;margin-bottom:-6px}
+.side{grid-template-columns:minmax(0,.6fr) minmax(0,1.4fr);align-items:center;text-align:left;gap:clamp(28px,5vw,80px);max-width:1360px;margin:auto}.side .t{justify-items:start}
+.pic{position:relative;margin:0;width:min(100%,calc(var(--h,60cqh)*var(--r)));border:6px solid #1b233412;background-clip:padding-box!important;border-radius:16px;overflow:hidden;background:#fff}
+.pic img{display:block;width:100%;height:auto}
+.hl{position:absolute;background:var(--mark);mix-blend-mode:multiply;border-radius:9px 5px 11px 4px;transform:rotate(-.7deg)}
+@media(max-width:820px){body{font-size:16.5px}.side{grid-template-columns:minmax(0,1fr);text-align:center;margin:0 auto}.side .t{justify-items:center}.side .pic{justify-self:center}.pic{--h:52cqh}.side:has(.sp,.hl) .t{min-height:11em;align-content:end}.wide{touch-action:pan-x pan-y}}
+.zm{position:absolute!important;height:auto!important;border-radius:14px;outline:4px solid #f2d60f;box-shadow:0 18px 50px -16px #1b233466}.act .zm{animation:zoom .5s .3s cubic-bezier(.2,.9,.3,1) backwards}.out.same .zm{visibility:visible!important;animation:gone .2s forwards}@keyframes zoom{from{transform:scale(.6);opacity:0}}
+.sp{position:absolute;inset:0;width:100%;height:100%}.sp .dim{fill:#fff;opacity:.5}.sp rect{fill:var(--mark);fill-opacity:.16;stroke:#f2d60f;stroke-width:4;vector-effect:non-scaling-stroke}.act .sp{animation:fade .5s .35s backwards}@keyframes fade{from{opacity:0}}
+/* Atulya's cats: some sit above the words, some pop up from the bottom edge */
+.cat{display:block;height:27cqh;width:auto}.pop{position:absolute;bottom:0;right:max(5vw,24px);height:34cqh;pointer-events:none}.act .cat{animation:up .55s .3s cubic-bezier(.2,1.25,.4,1) backwards}.out>.cat{animation:gone .2s forwards}@keyframes up{from{transform:translateY(40%);opacity:0}}
+@media(max-width:820px){.cat{height:20cqh}.pop{height:17cqh;right:20px}}
+.pop.mid{left:0;right:0;margin:auto;bottom:-4px;height:15cqh}.pop.mid[src*=flower]{height:17cqh}@media(max-width:820px){.pop.mid,.pop.mid[src*=flower]{height:11cqh}}
+/* the stroke is drawn when a slide arrives */
+.act mark{animation:draw .7s .25s cubic-bezier(.5,0,.2,1) backwards}.act .hl{animation:wipe .6s .45s cubic-bezier(.5,0,.2,1) backwards}
+@keyframes draw{from{background-size:0 82%}}@keyframes wipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.s.out{visibility:hidden}}
+</style>
+</head>
+<body>
+<main class="deck" id="deck" tabindex="-1" aria-label="Case study slides">
+
+<style>.sub{font-size:clamp(19px,2vw,25px);color:var(--soft);max-width:none}.by{font-size:14px;font-style:italic;font-weight:300}.who{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;justify-content:center}.btn{border:0;border-radius:8px;background:var(--go);color:#fff;font-size:16px;font-weight:500;min-height:40px;padding:0 18px}.btn:hover{background:#3a3a3a}.btn.gh{background:none;color:var(--soft);font-weight:300}.btn.gh:hover{background:#1b233412;color:var(--ink)}.cov h1{font-size:clamp(32px,4vw,54px)}.cov .t{gap:22px}.cov .who{margin-top:14px}.cov .pic{width:100%}.cov .pic img{width:auto;max-width:none;min-width:100%;height:38cqh;object-fit:cover;object-position:0 0}@media(min-width:821px){.cov{grid-template-columns:minmax(0,.74fr) minmax(0,1.26fr);max-width:none;padding-right:0;padding-left:max(6vw,calc(50vw - 600px))}.cov .pic{border-right:0;border-radius:16px 0 0 16px}.cov .pic img{height:min(72cqh,48vw)}.cov .who{justify-content:flex-start}}</style>
+<section class="s" data-c="0"><div class="in side cov">
+  <div class="t"><h1>Redesigning the Inkle Tax dashboard</h1><p class="sub">The same one <mark>I had helped plan.</mark></p><p class="by">By Atulya. About a 4 minute read.</p>
+  <div class="who"><button class="btn" id="start">Start the case study</button><button class="btn gh" id="skip">Skip to the result</button></div></div>
+  <figure class="pic" style="--r:1.961;--h:70cqh"><img src="img/live.webp" width="1900" height="969" alt="The redesigned Inkle Tax homepage with a timeline of filings and two lists below it."></figure>
+</div></section>
+
+<style>.fx{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px clamp(30px,6vw,90px);text-align:left;margin:0;max-width:860px}.fx .all{grid-column:1/-1}.fx dt{font-size:15px}.fx dd{margin:2px 0 0;color:var(--ink);font-weight:500;font-size:clamp(17px,1.7vw,21px);line-height:1.4}@media(max-width:600px){.fx{grid-template-columns:minmax(0,1fr);gap:18px}}</style>
+<section class="s" data-c="0"><div class="in">
+  <h2 style="margin-bottom:clamp(14px,5cqh,44px)">Quick facts</h2>
+  <dl class="fx"><div><dt>Product</dt><dd>Inkle Tax. We do taxes for US companies.</dd></div><div><dt>My role</dt><dd>Product designer. Planned the sections, did the design.</dd></div><div><dt>Worked with</dt><dd>A product manager, on logic and task grouping</dd></div><div><dt>Time</dt><dd>About 3 months, including the research</dd></div><div class="all"><dt>Result</dt><dd>Visits that reached a task went from 16% to 35%</dd></div></dl>
+</div></section>
+
+<section class="s" data-c="1"><div class="in">
+  <img class="cat" src="img/cat-money.svg" alt="">
+  <div class="t"><span class="eye">Let us imagine a customer</span><h1>This is Wayne. He runs a US company.</h1><p style="font-size:1.25em">He <mark>does not speak tax.</mark> He pays us so he does not have to.</p></div>
+</div></section>
+
+<style>.hint{display:flex;align-items:center;gap:10px;justify-self:end;margin:10px -36px 0 0;color:var(--ink);font-size:17px;font-style:italic;font-weight:300}.hint svg{width:84px;height:47px;flex:none;fill:none;stroke:var(--line2);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}@media(max-width:820px){.hint{justify-self:center;margin:10px 0 12px;gap:0}.hint svg{width:58px;height:32px;transform:rotate(100deg)}}.scr{aspect-ratio:1.65;overflow-y:auto;scrollbar-width:thin}</style>
+<section class="s" data-c="1"><div class="in side">
+  <div class="t"><h2>This is what he saw when he logged in</h2><p>Go on, scroll it. Can you tell what he should do first?</p><span class="hint" aria-hidden="true">Scroll<svg viewBox="0 0 90 50"><path d="M4 12C16 40 40 46 46 29C50 16 34 12 34 26C34 43 63 41 84 26M69.500 24.500Q77 26.500 84 26Q80 32 78.500 39.500"/></svg></span></div>
+  <div class="pic scr" style="--r:1.5;--h:72cqh" tabindex="0" role="region" aria-label="The old homepage, scrollable"><img src="img/old.webp" width="1800" height="1769" alt="The old homepage: action center, deadline card, filing gauge, filings list and two marketing cards."></div>
+</div></section>
+
+<section class="s" data-c="1"><div class="in side">
+  <div class="t"><span class="eye">Problem 1</span><h2>Everything was waving at him</h2><p>When everything is loud, <mark>nothing is important.</mark></p></div>
+  <figure class="pic" style="--r:1.0175;--h:86cqh"><img src="img/old.webp" width="1800" height="1769" alt="The old homepage with its five loudest elements highlighted."><i class="hl" style="left:62%;top:26%;width:25%;height:4.4%"></i><i class="hl" style="left:61.8%;top:30.8%;width:12%;height:3.6%"></i><i class="hl" style="left:28.5%;top:51.6%;width:24%;height:13.4%"></i><i class="hl" style="left:49.6%;top:81.8%;width:9.4%;height:11%"></i><i class="hl" style="left:85.4%;top:80.4%;width:8.4%;height:8%"></i></figure>
+</div></section>
+
+<section class="s" data-c="1"><div class="in side">
+  <div class="t"><span class="eye">Problem 2</span><h2>His filings were in <mark>three different places</mark></h2><p>A deadline card, a gauge and a list. Each one told him something different.</p></div>
+  <figure class="pic" style="--r:1.0175;--h:86cqh"><img src="img/old.webp" alt="The old homepage with the deadline card, the filing gauge and the filings list highlighted."><svg class="sp" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="dim" fill-rule="evenodd" d="M0 0H100V100H0ZM60 14h36v22h-36ZM23 49h36v25h-36ZM60 49h36v25h-36Z"/><rect x="60" y="14" width="36" height="22"/><rect x="23" y="49" width="36" height="25"/><rect x="60" y="49" width="36" height="25"/></svg></figure>
+</div></section>
+
+<section class="s" data-c="1"><div class="in side">
+  <div class="t"><span class="eye">Problem 3</span><h2>His to-do list had <mark>no priority</mark></h2><p>The action center was meant to tell him what to do first. We listed everything and prioritised nothing.</p></div>
+  <figure class="pic" style="--r:1.0175;--h:86cqh"><img src="img/old.webp" alt="The old homepage with the action center list highlighted."><svg class="sp" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="dim" fill-rule="evenodd" d="M0 0H100V100H0ZM22 8.4h37.5v31h-37.5Z"/><rect x="22" y="8.4" width="37.5" height="31"/></svg></figure>
+</div></section>
+
+<section class="s" data-c="1"><div class="in side">
+  <div class="t"><span class="eye">Problem 4</span><h2>Marketing took up <mark>a full row</mark></h2><p>A gift box and a gold coin. On a tax dashboard. Every single day.</p></div>
+  <figure class="pic" style="--r:1.0175;--h:86cqh"><img src="img/old.webp" alt="The old homepage with the two marketing cards highlighted."><svg class="sp" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="dim" fill-rule="evenodd" d="M0 0H100V100H0ZM22 77.5h75.5v17h-75.5Z"/><rect x="22" y="77.5" width="75.5" height="17"/></svg></figure>
+</div></section>
+
+<section class="s" data-c="1"><div class="in">
+  <div class="t"><span class="eye">All four problems together</span><h1>It was <mark>too much to digest</mark></h1><p style="font-size:1.25em">Wayne came to check on his taxes. He left the page overwhelmed, with no clear answer.</p></div>
+</div></section>
+
+<style>.bars{width:min(100%,760px);display:grid;gap:26px;text-align:left}.bar{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:8px 16px;color:var(--ink)}.bar b{font-weight:600;font-size:clamp(38px,5.4vw,64px);line-height:1;letter-spacing:-.03em}.bar s{grid-column:1/-1;height:22px;border-radius:6px;background:#fff;border:1.5px solid var(--line2);overflow:hidden}.bar u{display:block;height:100%;background:#c9ccd3}.bar.hi u{background:var(--mark)}.act .bar u{animation:grow .9s .25s cubic-bezier(.4,0,.2,1) backwards}@keyframes grow{from{width:0}}</style>
+<section class="s" data-c="1" style="background:var(--desk)"><div class="in">
+  <div class="t"><span class="eye">What happened next</span><h2>So he did what I would do. He <mark>asked a human.</mark></h2><p>More people clicked Chat than anything in the action list.</p></div>
+  <div class="bars"><div class="bar hi"><span>Clicked Chat</span><b>41%</b><s><u style="width:41%"></u></s></div><div class="bar"><span>Clicked anything in the action list</span><b>24%</b><s><u style="width:24%"></u></s></div></div>
+  <small>Share of people using the old homepage</small>
+</div></section>
+
+<section class="s" data-c="2" style="background:var(--tint)"><div class="in">
+  <div class="t"><h1>Here is the awkward part.</h1><h1><mark>I helped plan the old page.</mark></h1></div>
+</div></section>
+
+<section class="s" data-c="2"><div class="in">
+  <div class="t"><h2>We wanted customers to never need another page</h2><p>So we planned two big sections, urgent actions and filings, and put every list and detail in them. We <mark>overshared, and overwhelmed them.</mark></p></div>
+  <figure class="pic" style="--r:1.991;--h:58cqh"><img src="img/wire.webp" width="1083" height="544" alt="Four early wireframes that stack the same widgets in different orders."></figure>
+</div></section>
+
+<style>.b{justify-self:start;text-align:left;background:#fff;border:1.5px solid var(--line2);color:var(--ink);border-radius:4px 18px 18px 18px;padding:12px 18px;font-size:clamp(16px,1.5vw,19px);line-height:1.4;margin:0}.act .b{animation:pop .4s backwards}.act .act @keyframes pop{from{opacity:0;transform:translateY(10px)}}.said{width:min(100%,900px);text-align:left;background:#fff;border-radius:12px;padding:clamp(14px,2.6cqh,22px) clamp(16px,2vw,26px)}.said h3{margin:0 0 6px;color:var(--ink);font-weight:600;font-size:19px;line-height:1.3}.said p{max-width:none;font-size:clamp(17px,1.6vw,21px);line-height:1.45;color:var(--ink);font-weight:400;text-wrap:pretty}@media(max-width:820px){.said h3{font-size:17px}.said p{font-size:16px}.two .b:nth-child(4){display:none}}.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px clamp(32px,5vw,72px);width:min(100%,900px);text-align:left}.two>div{display:grid;gap:12px;align-content:start}.two h3{margin:0 0 4px;color:var(--ink);font-weight:600;font-size:19px;line-height:1.3}.act .two .b{animation-delay:.3s}.act .two .b:nth-child(3){animation-delay:.6s}.act .two .b:nth-child(4){animation-delay:.9s}@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr);gap:12px}.two>div{gap:6px}.two h3{font-size:17px}.two .b{padding:8px 13px;font-size:15px}}</style>
+<section class="s" data-c="3"><div class="in">
+  <div class="t"><span class="eye">So why did people still come to us?</span><h2>To find out, I <mark>read their chats</mark> and <mark>talked to them</mark></h2><p>These are real messages, grouped by the problem people were facing. Names removed.</p></div>
+  <div class="two">
+    <div><h3>They did not know what to do</h3><blockquote class="b">what is pending on my side?</blockquote><blockquote class="b">What do I need to do next?</blockquote><blockquote class="b">Can you tell me the next steps to complete the tax filings please?</blockquote></div>
+    <div><h3>They did not know what we were doing</h3><blockquote class="b">Team, what is the status here?</blockquote><blockquote class="b">Any update? The deadline is 15 April</blockquote><blockquote class="b">Please can i have an approximate time of delivery for my filings?</blockquote></div>
+  </div>
+  <div class="said"><h3>And when we talked, I kept hearing this</h3><p>I come to the platform, I see a lot of things, and <mark>I do not know what to do.</mark></p></div>
+</div></section>
+
+<style>.sticky{border:2px solid var(--line2);border-radius:3px;background:#e8f0f4;color:var(--ink);padding:clamp(20px,3vw,36px);max-width:440px;font-size:clamp(19px,2.1vw,25px);line-height:1.4;transform:rotate(-1.6deg);text-align:left}</style>
+<section class="s" data-c="3"><div class="in">
+  <div class="t"><span class="eye">What I learnt</span><h1>The dashboard was <mark>failing at its one job</mark></h1><p style="font-size:1.25em">People should only have to come here to know what is going on. Instead, they had to ask us.</p></div>
+</div></section>
+
+<style>.q{display:grid;gap:clamp(12px,2.6cqh,24px);text-align:left;margin:0;padding:0;list-style:none}.mid3{text-align:center}.q li{font-size:clamp(22px,3.3vw,40px);line-height:1.25;color:var(--ink);font-weight:500;letter-spacing:-.02em}</style>
+<section class="s" data-c="4" style="background:var(--tint)"><div class="in">
+  <p>So I threw out the sections and kept three questions</p>
+  <ul class="q mid3"><li>Where am I with my filings?</li><li>What is on me right now?</li><li>What is Inkle doing for me?</li></ul>
+</div><img class="cat pop mid" src="img/cat-hat.svg" alt=""></section>
+
+<style>
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;background:#e9e9ec;border-radius:12px;padding:4px;width:min(100%,560px)}.tabs button{border:0;background:none;border-radius:9px;min-height:36px;padding:0 4px;font-size:15px;color:var(--soft)}.tabs [aria-pressed=true]{background:#fff;color:var(--ink);font-weight:500;box-shadow:0 1px 4px #1b233426}
+.dr{display:none;width:100%}.dr.on{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center;text-align:left;max-width:1240px}.dr .pic{justify-self:end}.dr h3{margin:0 0 10px;color:var(--ink);font-weight:500;font-size:23px;line-height:1.3}
+@media(max-width:820px){.dr.on{grid-template-columns:minmax(0,1fr);gap:16px}.dr .pic{justify-self:center;--h:34cqh}}
+</style>
+<section class="s" data-c="4"><div class="in" style="align-content:safe center;gap:clamp(14px,3cqh,26px)">
+  <div class="t"><h2>A few drafts from along the way</h2><p>A mix of AI and Figma, so some colours are not from our palette.</p></div>
+  <div class="tabs" id="tabs" role="group" aria-label="Choose a draft"><button aria-pressed="true">Draft 1</button><button aria-pressed="false">Draft 2</button><button aria-pressed="false">Draft 3</button><button aria-pressed="false">Draft 4</button></div>
+  <div class="dr on"><figure class="pic" style="--r:1.78;--h:56cqh"><img src="img/d1.webp" width="1700" height="955" alt="Draft with one large card per filing."></figure><div><h3>Everything, all together</h3><p>I tried to fit all three answers on one page. The team told me it was <mark>too much content.</mark></p></div></div>
+  <div class="dr"><figure class="pic" style="--r:1.5;--h:56cqh"><img src="img/d2.webp" width="1700" height="1133" alt="Draft with the first timeline above a short task list."></figure><div><h3>Only tasks and a timeline</h3><p>Whatever Inkle was working on became a dot on the timeline, with no list of its own. It was <mark>not clear enough.</mark></p></div></div>
+  <div class="dr"><figure class="pic" style="--r:1.8;--h:56cqh"><img src="img/d3.webp" width="1440" height="800" alt="Draft with grouped tasks beside work in progress with Inkle."></figure><div><h3>What if there was no timeline?</h3><p>It was all reading, with nothing to see. To know how their year was going, people <mark>still had to go through the whole filings page.</mark></p></div></div>
+  <div class="dr"><figure class="pic" style="--r:2.135;--h:56cqh"><img src="img/d4.webp" width="1700" height="796" alt="Draft with a two-lane timeline above two lists."></figure><div><h3>The timeline, but too much of it</h3><p>The timeline came back with too much on it. It became a <mark>visual overload.</mark></p></div></div>
+</div></section>
+
+<style>.vs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,2.4vw,36px);width:min(100%,1320px)}.vs .pic{width:100%}.vs h3{margin:0 0 8px;font-size:16px;font-weight:500;color:var(--soft);text-align:left}@media(max-width:820px){.vs{grid-template-columns:minmax(0,1fr);gap:14px}}</style>
+<section class="s" data-c="4"><div class="in">
+  <div class="t"><span class="eye">What changed after Draft 4</span><h2>I kept only what people <mark>could digest</mark></h2><p>Two lanes became one line, buttons became quiet arrows, and the extra labels went. The overview stayed.</p></div>
+  <div class="vs"><div><h3>Draft 4</h3><figure class="pic"><img src="img/d4.webp" width="1700" height="796" alt="Draft 4: a two-lane timeline with large dots and labels, above lists with buttons."></figure></div><div><h3>Final</h3><figure class="pic"><img src="img/final-page.webp" width="1593" height="746" alt="The final version: a single-line timeline above two calmer lists with small arrows."></figure></div></div>
+</div></section>
+
+<section class="s" data-c="5"><div class="in">
+  <div class="t"><span class="eye">The final version</span><h2>One page. <mark>Three answers.</mark></h2><p>A timeline for the full overview. Two lists for what is on you, and what is on Inkle.</p></div>
+  <figure class="pic" style="--r:1.961;--h:62cqh"><img src="img/live.webp" width="1900" height="969" alt="The live homepage: a timeline on top, Pending on you and Pending on Inkle below."></figure>
+</div></section>
+
+<style>.wide .wd{position:relative}.pic video{display:block;width:100%;height:auto}@media(max-width:820px){.wide{overflow-x:auto}.wide .wd{width:920px}}.dot{display:inline-block;position:relative;width:.62em;height:.62em;border:.13em solid #b3202c;border-radius:50%;margin:0 .3em}.dot::after{content:"";position:absolute;inset:-.13em;border-radius:50%;border:.1em solid #b3202c;animation:pu 2.4s ease-out infinite}@keyframes pu{from{opacity:.7}70%,to{transform:scale(2.3);opacity:0}}</style>
+<section class="s" data-c="5"><div class="in">
+  <div class="t"><span class="eye">Question 1</span><h2>Where am I with my filings?</h2><p>One line, <mark>one glance.</mark> If a filing is late, its dot<span class="dot" role="img" aria-label="pulsing red dot"></span>pulses softly.</p></div>
+  <figure class="pic wide" style="--r:3.53;--h:62cqh" tabindex="0" role="region" aria-label="Live timeline"><div class="wd"><video id="pulse" src="img/pulse.mp4" poster="img/pulse.webp" width="1900" height="538" muted loop playsinline preload="auto" aria-label="Recording of the live timeline. The dots of late filings pulse softly in red."></video></div></figure>
+</div></section>
+
+<style>.peek .b2{position:absolute;inset:0;opacity:0;transition:opacity .2s}.peek.open .b2{opacity:1}.spot{position:absolute;left:14.1%;top:51.8%;width:44px;height:44px;margin:-22px 0 0 -22px;border:0;background:none;border-radius:50%}.spot::after{content:"";position:absolute;inset:11px;border-radius:50%;border:2.5px solid var(--line2);animation:ring 1.8s ease-in-out infinite}.open .spot::after{display:none}@keyframes ring{50%{transform:scale(1.25)}}</style>
+<section class="s" data-c="5"><div class="in">
+  <div class="t"><h2>Want to know more? <mark>Click a dot.</mark></h2><p>Go on, try the green one. <mark>Half of the people</mark> on the timeline clicked a dot.</p></div>
+  <figure class="pic wide" style="--r:4.448;--h:58cqh"><div class="wd peek" id="peek"><img src="img/tl.webp" width="1152" height="259" alt="The timeline with one dot for each filing."><img class="b2" src="img/tl-open.webp" width="1152" height="259" alt=""><button class="spot" aria-label="Delaware Franchise Tax, show or hide details" aria-pressed="false"></button></div></figure>
+</div></section>
+
+<section class="s" data-c="5"><div class="in side">
+  <div class="t"><h2>My favourite detail is tiny</h2><p>Some customers come to us to <mark>catch up on past years.</mark> This little arrow shows what is still pending there.</p><p>I borrowed it from mobile games, where arrows point to things off the screen.</p><p>36% of timeline users looked at another year.</p></div>
+  <figure class="pic wide" style="--r:4.448" tabindex="0" role="region" aria-label="Timeline with arrows"><div class="wd"><img src="img/tl-late.webp" width="1152" height="259" alt="The timeline with a small red arrow at each end that says 2 Overdue."><i class="hl" style="left:1.7%;top:53%;width:7.2%;height:10%"></i></div></figure>
+</div></section>
+
+<style>.odd{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,2.6vw,36px);width:min(100%,1120px);text-align:left}.odd .pic{width:100%}.odd .pic img{aspect-ratio:3;object-fit:cover}.odd h3{margin:14px 0 4px;color:var(--ink);font-weight:600;font-size:19px;line-height:1.3}@media(max-width:820px){.odd{grid-template-columns:minmax(0,1fr);gap:12px;width:min(100%,35cqh)}.odd h3{margin:6px 0 0;font-size:16.5px}.odd p{font-size:15px;line-height:1.4}}</style>
+<section class="s" data-c="5"><div class="in">
+  <div class="t"><span class="eye">Not every year looks this neat</span><h2>The timeline had to work in <mark>odd cases too</mark></h2></div>
+  <div class="odd"><div><figure class="pic"><img src="img/odd-many.webp" alt="Three filing names on one date with a Show all link."></figure><h3>Too many on one day</h3><p>It names three, and the rest open with "Show all".</p></div><div><figure class="pic"><img src="img/odd-empty.webp" alt="An empty year with a Go to 2026 button."></figure><h3>A year with no filings</h3><p>One button takes them to a year that has some.</p></div><div><figure class="pic"><img src="img/odd-new.webp" alt="An empty timeline that says nothing to show here yet."></figure><h3>A brand new customer</h3><p>It says when their timeline will show up.</p></div></div>
+</div></section>
+
+<section class="s" data-c="5"><div class="in side">
+  <div class="t"><span class="eye">Question 2</span><h2>What is on me right now?</h2><p>Grouped by urgency, then type. Overdue tasks are flagged, <mark>so he knows where to start.</mark></p></div>
+  <figure class="pic" style="--r:1.3222;--h:86cqh"><img src="img/live-full.webp" alt="The new homepage with the Pending on you list highlighted."><svg class="sp" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="dim" d="M0 0H100V100H0Z"/></svg><img class="zm" src="img/you.webp" style="width:72%;right:9%;bottom:12%;transform-origin:20% 60%" alt="Close-up of Pending on you, with tasks grouped by urgency."></figure>
+</div></section>
+
+<section class="s" data-c="5"><div class="in side">
+  <div class="t"><span class="eye">Question 3</span><h2>What is Inkle doing for me?</h2><p>Every filing shows its stage and a date. <mark>No need to ask.</mark></p><p>Still want to? Click it, and you land in its chat.</p></div>
+  <figure class="pic" style="--r:1.3222;--h:86cqh"><img src="img/live-full.webp" alt="The new homepage with the Pending on Inkle list highlighted."><svg class="sp" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="dim" d="M0 0H100V100H0Z"/></svg><img class="zm" src="img/inkle.webp" style="width:52%;right:2.5%;bottom:9%;transform-origin:85% 50%" alt="Close-up of Pending on Inkle, each filing with its stage and date."></figure>
+</div></section>
+
+<section class="s" data-c="5"><div class="in side">
+  <div class="t"><span class="eye">And Problem 4?</span><h2>Marketing went from a full row to <mark>one slim strip</mark></h2><p>We asked the management team to keep just one perk. The others went.</p></div>
+  <figure class="pic" style="--r:1.3222;--h:86cqh"><img src="img/live-full.webp" alt="The new homepage with a single slim perk strip at the bottom highlighted."><svg class="sp" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="dim" fill-rule="evenodd" d="M0 0H100V100H0ZM15 85.2h83.3v11.3h-83.3Z"/><rect x="15" y="85.2" width="83.3" height="11.3"/></svg></figure>
+</div></section>
+
+<section class="s" data-c="6" id="result"><div class="in">
+  <div class="t"><span class="eye">When they want to get something done</span><h2>People now reach the task, not just the list</h2><p>When someone clicked an action, this is how often they landed on the actual task page <mark>within 10 minutes,</mark> ready to finish it.</p></div>
+  <div class="bars"><div class="bar"><span>Before</span><b>16%</b><s><u style="width:16%"></u></s></div><div class="bar hi"><span>After</span><b>35%</b><s><u style="width:35%"></u></s></div></div>
+  <small>Three months before the launch, against three months after</small>
+</div></section>
+
+<section class="s" data-c="6"><div class="in">
+  <div class="t"><span class="eye" style="margin:0">When they want to know what is going on</span><h1 style="font-size:clamp(64px,12vw,140px);line-height:1">7 in 10</h1><h2>checked on their filings, all from one place</h2><p style="margin-top:8px">The timeline gives them the full summary. They click on dots and filing names to know more. <mark>No more looking in three different places.</mark></p></div>
+</div><img class="cat pop mid" src="img/cat-flower.svg" alt=""></section>
+
+<section class="s" data-c="6"><div class="in">
+  <div class="t"><span class="eye">What our support team told us</span><h1>Fewer people were asking <mark>vague questions</mark></h1><p style="font-size:1.25em">The kind we kept seeing in the research, like "Any update?" and "What do I need to do next?"</p></div>
+</div></section>
+
+<section class="s" data-c="6"><div class="in">
+  <p>What I took from it</p>
+  <ul class="q"><li>Start from <mark>questions,</mark> not sections</li><li>Show progress <mark>before people ask</mark></li><li>Talk to customers <mark>before planning</mark> the page</li></ul>
+</div></section>
+
+
+
+<style>.end{grid-template-columns:minmax(0,1fr);gap:clamp(18px,4cqh,36px)}@media(min-width:821px){.in.end{justify-items:start}.end .t{max-width:760px}.end .pap{justify-self:start}.end+.cat{height:48cqh}}.links{display:flex;flex-wrap:wrap;gap:12px}.links a{border:1.5px solid var(--line2);border-radius:8px;padding:0 14px;min-height:40px;font-size:16px;display:flex;align-items:center;color:var(--ink);text-decoration:none;background:#fff}.links a:hover{background:var(--go);color:#fff}.pap img{width:min(100%,30cqh,240px);display:block;transition:transform .2s}.pap:hover img{transform:rotate(-2deg)}.pap{justify-self:center}@media(max-width:820px){.links{justify-content:center}.pap img{width:min(60vw,26cqh)}}</style>
+<section class="s" data-c="6" style="background:#d9effb"><div class="in side end">
+  <div class="t"><h1 style="font-size:clamp(30px,4.4vw,52px)">Wayne got his three answers and went back to <mark>running his company</mark></h1><p>That was always the plan. Have a dashboard that waves at people? I would love to talk.</p>
+  <div class="links"><a href="mailto:tma.atulya@gmail.com">tma.atulya@gmail.com</a><a href="https://www.linkedin.com/in/atulyasingh22/">LinkedIn</a><a href="https://oreo-gif.github.io/">More of my work</a></div></div>
+  <a class="pap" href="https://drive.google.com/file/d/1saRU7so7sNogol-dBSojIccOUCMKeS68/view?usp=sharing" aria-label="Read my resume"><img src="img/resume.svg" alt="A drawn sheet of paper that says Resume"></a>
+</div><img class="cat pop" src="img/cat-heart.svg" alt="" style="bottom:-2px"></section>
+</main>
+
+<style>
+.nav{display:flex;align-items:center;gap:clamp(12px,2.4vw,32px);padding:8px max(3vw,14px);border-top:1.5px solid #1b233414;background:#f7f7f7;transition:background-color .3s}
+.ch{flex:1 1 0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}.ch button{border:0;background:none;padding:4px 0;min-height:36px;font-size:14px;text-align:left;display:grid;gap:6px;align-content:center}.ch i{height:4px;border-radius:4px;background:#1b23341f;overflow:hidden;display:block}.ch i::before{content:"";display:block;height:100%;width:var(--p,0%);background:var(--teal);border-radius:4px;transition:width .3s}.ch .cur{color:var(--ink)}.nav :focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.ar{border:1.5px solid var(--line2);background:#fff;border-radius:8px;min-height:36px;min-width:82px;padding:0 14px;font-size:15px;color:var(--ink);white-space:nowrap}.ar:hover:not(:disabled){border-color:var(--go)}.ar:disabled{opacity:.4;cursor:default}#nx{background:var(--go);border-color:var(--go);color:#fff}
+@media(max-width:960px){.ch span{display:none}}
+@media(pointer:coarse){.ar,.btn,.links a,.tabs button{min-height:44px}}
+</style>
+<style>.desk{position:fixed;top:16px;left:20px;z-index:20;display:inline-flex;align-items:center;gap:8px;min-height:38px;padding:0 6px;font-size:15px;font-weight:500;color:#111;text-decoration:none}.desk span{display:inline}@media(max-height:690px) and (min-width:821px){.desk{top:10px}.desk .lg{display:none}.desk span{text-transform:capitalize}}.desk svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}.desk:hover svg{transform:translateX(-3px)}@media(max-width:820px){.desk{top:10px;left:12px;font-size:14px;min-height:36px}}@media(pointer:coarse){.desk{min-height:44px}}</style>
+<a class="desk" aria-label="Back to my desk" href="../index.html"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 8h-11M7 3.500 2.500 8 7 12.500"/></svg><span><span class="lg">Back to my </span>desk</span></a>
+<style>.keys{display:none;align-items:center;gap:5px;font-size:14px;color:var(--soft);white-space:nowrap}.keys kbd{display:grid;place-items:center;width:25px;height:25px;border:1.5px solid #c9ccd4;border-bottom-width:3px;border-radius:6px;background:#fff;font:500 13px/1 Inter,sans-serif;color:var(--ink)}@media(hover:hover) and (min-width:1140px){.keys{display:flex}}</style>
+<style>/* Phones: every slide starts below the back link */
+@media(max-width:820px),(max-height:480px){.s{inset:52px 0 0}.in{padding-top:12px}.desk{top:4px}}
+@media(max-height:480px) and (min-width:600px){body{font-size:15px}h1{font-size:30px}h2{font-size:24px}.in{gap:12px;padding-bottom:14px}.nav{padding-top:4px;padding-bottom:4px}}</style>
+<nav class="nav" aria-label="Slides"><button class="ar" id="pv">Back</button><div class="ch" id="ch"></div><span class="keys">Use <kbd>←</kbd><kbd>→</kbd> keys</span><button class="ar" id="nx">Next</button></nav>
+
+<script>
+{
+const $=i=>document.getElementById(i),deck=$('deck'),S=[...document.querySelectorAll('.s')],C=['Intro','The old page','My mistake','Research','Drafts','The new page','Result'];
+$('ch').innerHTML=C.map((c,i)=>`<button data-i="${i}" aria-label="Go to ${c}"><i></i><span>${c}</span></button>`).join('');
+const of=c=>S.filter(s=>+s.dataset.c===c);
+let cur=-1,goal=0,tidy;
+const shot=s=>s?.querySelector('.side>figure.pic img')?.getAttribute('src');
+const paint=n=>{if(n===cur)return;const was=S[cur],same=!!shot(S[n])&&shot(was)===shot(S[n]);cur=n;clearTimeout(tidy);
+  S.forEach((s,i)=>{s.classList.toggle('act',i===n);s.classList.toggle('out',s===was);s.classList.toggle('same',same&&(i===n||s===was));s.inert=i!==n});
+  tidy=setTimeout(()=>was?.classList.remove('out','same'),260);deck.style.background=S[n].style.background;
+  const c=+S[n].dataset.c;[...$('ch').children].forEach((b,i)=>{const g=of(i),k=g.indexOf(S[n]);b.style.setProperty('--p',(i<c?100:i>c?0:(k+1)/g.length*100)+'%');b.classList.toggle('cur',i===c);i===c?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current')});
+  document.querySelector('.nav').style.background=S[n].style.background;$('pv').disabled=n===0;$('nx').textContent=n===S.length-1?'Restart':'Next';try{history.replaceState(null,'','#slide-'+(n+1))}catch{}};
+const go=n=>{goal=Math.max(0,Math.min(S.length-1,n));paint(goal);play()};
+const play=()=>{const v=$('pulse');v.closest('.s')===S[cur]&&!matchMedia('(prefers-reduced-motion:reduce)').matches?v.play().catch(()=>{}):v.pause()};
+// Next and Back walk through the four drafts before leaving that slide
+let dk=0;const D=S.findIndex(x=>x.contains($('tabs')));
+const pick=k=>{dk=k;[...$('tabs').children].forEach((x,i)=>x.setAttribute('aria-pressed',i===k));document.querySelectorAll('.dr').forEach((d,i)=>d.classList.toggle('on',i===k))};
+const next=()=>{if(goal===D&&dk<3)return pick(dk+1);goal===S.length-1?go(0,true):go(goal+1);if(goal===D)pick(0)},
+  back=()=>{if(goal===D&&dk>0)return pick(dk-1);go(goal-1);if(goal===D)pick(3)};
+$('nx').onclick=next;$('pv').onclick=back;$('start').onclick=next;$('skip').onclick=()=>go(S.indexOf($('result')),true);
+$('ch').onclick=e=>{const b=e.target.closest('button');if(b)go(S.indexOf(of(+b.dataset.i)[0]),true)};
+// a mouse click should not leave a focus box behind once the arrow keys are used
+document.querySelector('.nav').addEventListener('click',e=>{if(e.detail)e.target.closest('button')?.blur()});
+addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;const t=e.target,inBtn=t.closest('button,a'),scr=t.closest('.scr');
+  if(['ArrowRight','PageDown'].includes(e.key)||(e.key==='ArrowDown'&&!scr)||([' ','Enter'].includes(e.key)&&!inBtn&&!scr)){e.preventDefault();next()}
+  else if(['ArrowLeft','PageUp'].includes(e.key)||(e.key==='ArrowUp'&&!scr)){e.preventDefault();back()}
+  else if(e.key==='Home'){e.preventDefault();go(0,true)}else if(e.key==='End'){e.preventDefault();go(S.length-1,true)}});
+// a wheel or swipe turns one page, unless something under it can still scroll that way
+const room=(el,side,d)=>{for(let x=el;x&&x!==deck;x=x.parentElement){const c=getComputedStyle(x),max=side?x.scrollWidth-x.clientWidth:x.scrollHeight-x.clientHeight,at=side?x.scrollLeft:x.scrollTop;
+  if(max>2&&/auto|scroll/.test(side?c.overflowX:c.overflowY)&&(d>0?at<max-2:at>2))return true}return false};
+const turn=d=>d>0?(goal<S.length-1&&next()):back();
+let lock=0;deck.addEventListener('wheel',e=>{if(e.ctrlKey)return;const side=Math.abs(e.deltaX)>Math.abs(e.deltaY),d=side?e.deltaX:e.deltaY,now=Date.now();
+  if(e.target.closest('.scr')||room(e.target,side,d)){lock=now+500;return}
+  e.preventDefault();if(Math.abs(d)<12||now<lock)return;lock=now+900;turn(d)},{passive:false});
+let sw=null;deck.addEventListener('touchstart',e=>{const t=e.touches[0];sw=e.touches.length===1?{x:t.clientX,y:t.clientY,l:room(e.target,true,1),r:room(e.target,true,-1)}:null},{passive:true});
+deck.addEventListener('touchend',e=>{if(!sw)return;const t=e.changedTouches[0],dx=sw.x-t.clientX,dy=sw.y-t.clientY,held=dx>0?sw.l:sw.r;sw=null;if(!held&&Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.3)turn(dx)},{passive:true});
+$('peek').onclick=()=>{const o=$('peek').classList.toggle('open');$('peek').querySelector('.spot').setAttribute('aria-pressed',o)};
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;pick([...$('tabs').children].indexOf(b))};
+const h=+(location.hash.match(/^#slide-(\d+)$/)||[])[1]||1;go(h-1);
+document.querySelectorAll('img').forEach(i=>i.decoding=i.nextElementSibling?'sync':'async');
+}
+// When the story is open over the desk, going back closes it instead of loading the desk again
+{const inside=self!==top&&parent!==self,leave=()=>parent.postMessage('back-to-desk','*');
+if(inside){document.querySelectorAll('.desk,.links a[href*="oreo-gif.github.io"]').forEach(a=>a.onclick=e=>{e.preventDefault();leave()});
+document.querySelectorAll('a[href^=http]:not([href*="oreo-gif.github.io"])').forEach(a=>{a.target='_blank';a.rel='noopener'});
+addEventListener('keydown',e=>{if(e.key==='Escape')leave()})}}
+</script>
+</body>
+</html>
