@@ -52,6 +52,7 @@ clickables.forEach(el => {
     hintDone();
     if (!el.dataset.target) return; // the window changes the weather instead, see weather.js
     tag.classList.remove('visible');
+    document.querySelectorAll(`[data-target=${el.dataset.target}]`).forEach(e => e.classList.add('opened')); // no need to shine any more
     openOverlay(el.dataset.target);
   });
 });
